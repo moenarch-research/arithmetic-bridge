@@ -104,6 +104,7 @@ noncomputable def formalSystem (T : ArithmeticTheory) [T.Presentation 𝚺 1] :
     refine (h.comp (Computable.snd.pair (Computable.encode.comp Computable.fst))).of_eq fun p => ?_
     simp [Sentence.quote_eq_encode_nat]
 
+/-- `formalSystem T` proves the same sentences as `T`. -/
 theorem presents_formalSystem (T : ArithmeticTheory) [T.Presentation 𝚺 1] :
     Presents (formalSystem T) T where
   neg_eq _ := rfl
@@ -111,6 +112,7 @@ theorem presents_formalSystem (T : ArithmeticTheory) [T.Presentation 𝚺 1] :
     simp only [FormalSystem.Provable, formalSystem, decide_eq_true_eq]
     exact provable_iff_provable
 
+/-- A formal system that presents a consistent theory is consistent. -/
 theorem Presents.consistent {F : FormalSystem ArithmeticSentence} {T : ArithmeticTheory}
     (hF : Presents F T) [Consistent T] : F.Consistent := by
   rintro σ ⟨h, h'⟩
@@ -139,6 +141,7 @@ theorem rePred_halts : REPred fun n : ℕ => (eval (Denumerable.ofNat Code n) 0)
 noncomputable def halts (c : Code) : ArithmeticSentence :=
   (codeOfREPred fun n => (eval (Denumerable.ofNat Code n) 0).Dom)/[↑(encode c)]
 
+/-- The sentence `halts c` is computed from the program `c`. -/
 theorem computable_halts : Computable halts :=
   (computable_subst_numeral _).comp Computable.encode
 
@@ -147,6 +150,7 @@ theorem models_halts_iff {c : Code} : ℕ↓[ℒₒᵣ] ⊧ halts c ↔ (eval c 
   simpa [halts, Matrix.constant_eq_singleton] using
     codeOfREPred_spec rePred_halts (x := encode c)
 
+/-- `halts c` is a `Σ₁` sentence. -/
 theorem sigma_halts (c : Code) : ℬ[<, ℒₒᵣ].Hierarchy 𝚺 1 (halts c) := by
   simp [halts, codeOfREPred, codeOfPartrec']
 
@@ -173,6 +177,8 @@ of the usual one. -/
 def comparison (θ ψ : 𝚺ᴬ₀.Semisentence 2) : ArithmeticSemisentence 1 :=
   “x. ∃ w, (∃ v, !cobhamLEDef v w ∧ !θ v x) ∧ ∀ u, !cobhamLEDef u w → ¬!ψ u x”
 
+/-- The truth condition of `comparison θ ψ`: there is a bound `w` below which there is a witness for
+`θ` and none for `ψ`. -/
 theorem models_comparison {V : Type*} [ORingStructure V] {θ ψ : 𝚺ᴬ₀.Semisentence 2} {x : V} :
     V ⊧/![x] (comparison θ ψ) ↔
       ∃ w, (∃ v, v ≤ᶜ w ∧ V ⊧/![v, x] θ.val) ∧ ∀ u, u ≤ᶜ w → ¬ V ⊧/![u, x] ψ.val := by
@@ -224,6 +230,8 @@ theorem rePred_returns (m : ℕ) : REPred fun n : ℕ => m ∈ eval (Denumerable
   refine h.dom_re.of_eq fun n => ?_
   simp [Part.bind_dom, Part.assert, Part.mem_eq]
 
+/-- There is a formula that `𝗥₀` proves of the programs that return 0 on input 0, and refutes of the
+programs that return 1. -/
 theorem exists_returnsZeroFormula :
     ∃ σ : ArithmeticSemisentence 1, ∀ n : ℕ,
       (0 ∈ eval (Denumerable.ofNat Code n) 0 → 𝗥₀ ⊢ (σ/[↑n] : ArithmeticSentence)) ∧
@@ -238,6 +246,7 @@ has. -/
 noncomputable def returnsZero (c : Code) : ArithmeticSentence :=
   exists_returnsZeroFormula.choose/[↑(encode c)]
 
+/-- The sentence `returnsZero c` is computed from the program `c`. -/
 theorem computable_returnsZero : Computable returnsZero :=
   (computable_subst_numeral _).comp Computable.encode
 
@@ -341,6 +350,7 @@ theorem partrec_eval_vector : Partrec fun v : List.Vector ℕ 2 =>
 noncomputable def evalFormula : ArithmeticSemisentence 3 :=
   codeOfPartrec' fun v : List.Vector ℕ 2 => eval (Denumerable.ofNat Code (v.get 0)) (v.get 1)
 
+/-- `evalFormula` defines the results of programs: `c` returns `y` on input `x`. -/
 theorem eval_evalFormula {c : Code} {x y : ℕ} :
     ℕ ⊧/![y, encode c, x] evalFormula ↔ y ∈ eval c x := by
   have h := codeOfPartrec'_spec (Nat.Partrec'.of_part partrec_eval_vector) (y := y)
@@ -352,6 +362,7 @@ theorem eval_evalFormula {c : Code} {x y : ℕ} :
 noncomputable def totalFormula : ArithmeticSemisentence 1 :=
   “n. ∀ x, ∃ y, !evalFormula y n x”
 
+/-- `totalFormula` defines the programs that halt on all inputs. -/
 theorem eval_totalFormula {c : Code} :
     ℕ ⊧/![encode c] totalFormula ↔ ∀ x, (eval c x).Dom := by
   simp [totalFormula, eval_evalFormula, Part.dom_iff_mem]
@@ -359,6 +370,7 @@ theorem eval_totalFormula {c : Code} :
 /-- The sentence of arithmetic that says that the program `c` halts on all inputs. -/
 noncomputable def total (c : Code) : ArithmeticSentence := totalFormula/[↑(encode c)]
 
+/-- The sentence `total c` is computed from the program `c`. -/
 theorem computable_total : Computable total :=
   (computable_subst_numeral _).comp Computable.encode
 

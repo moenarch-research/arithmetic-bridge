@@ -63,11 +63,14 @@ def logicTheory : ProvabilityLogic.Theory (Sentence L) where
     exact h (fun σ => M↓[L] ⊧ σ) ⟨by simp, fun σ π => by simp⟩
   mp h h' := h ⨀ h'
 
+/-- Provability in `logicTheory T` is provability in `T`. -/
 theorem provable_logicTheory {σ : Sentence L} : (logicTheory T).Provable σ ↔ T ⊢ σ := Iff.rfl
 
+/-- `logicTheory T` is consistent if and only if `T` is. -/
 theorem consistent_logicTheory : (logicTheory T).Consistent ↔ Consistent T :=
   consistent_iff_unprovable_bot.symm
 
+/-- Two sentences are equivalent in `logicTheory T` if and only if `T` proves the biconditional. -/
 theorem equivalent_logicTheory {σ π : Sentence L} :
     (logicTheory T).Equivalent σ π ↔ T ⊢ σ 🡘 π :=
   ⟨fun h => E_intro h.1 h.2, fun h => ⟨K_left h, K_right h⟩⟩

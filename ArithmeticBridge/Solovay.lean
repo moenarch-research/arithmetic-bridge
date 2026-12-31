@@ -53,6 +53,7 @@ universe u
 namespace ArithmeticBridge
 
 open ModalLogic ProvabilityLogic
+open ModalLogic.Formula (biimp disj)
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Bounding
 
@@ -75,6 +76,7 @@ def ofFFL : FFL.ProvabilityLogic.Formula α → Formula α
   | .imp A B => .imp (ofFFL A) (ofFFL B)
   | .box A => .box (ofFFL A)
 
+/-- Translating into the language of `ModalLogic` and back gives the same formula. -/
 @[simp] theorem toFFL_ofFFL (A : FFL.ProvabilityLogic.Formula α) : toFFL (ofFFL A) = A := by
   induction A with
   | atom a => rfl
@@ -113,7 +115,9 @@ theorem toFFL_of_proves {φ : Formula α} (h : Proves φ) : 𝐆𝐋 ⊢ toFFL �
     refine FFL.ProvabilityLogic.Logic.GL.iff_valid_finite.mpr fun M _ x => ?_
     exact h.map toFFL rfl (fun _ _ => rfl) (fun A => x ⊩ A) ⟨id, fun _ _ => Iff.rfl⟩
   | axiomK φ ψ => exact FFL.ProvabilityLogic.Logic.normalOf.axiomK
-  | loeb φ => exact FFL.ProvabilityLogic.Logic.GL.axiomL
+  | ax h =>
+    obtain ⟨φ, rfl⟩ := h
+    exact FFL.ProvabilityLogic.Logic.GL.axiomL
   | dual φ =>
     refine FFL.ProvabilityLogic.Logic.GL.iff_valid_finite.mpr fun M _ x => ?_
     exact fun h => h (fun h => h) fun h => h
@@ -183,18 +187,23 @@ noncomputable def reading (f : α → ArithmeticSentence) (φ : Formula α) : Ar
 
 variable (f : α → ArithmeticSentence) (φ ψ : Formula α)
 
+/-- The reading of an atom is the sentence that `f` gives. -/
 @[simp] theorem reading_atom (a : α) : reading T f (.atom a) = f a := by
   rw [reading, ProvabilityLogic.Theory.realize]
 
+/-- The reading of falsity is falsity. -/
 @[simp] theorem reading_falsum : reading T f .falsum = ⊥ := by
   rw [reading, ProvabilityLogic.Theory.realize, logicTheory]
 
+/-- The reading of an implication is the implication of the readings. -/
 @[simp] theorem reading_imp : reading T f (.imp φ ψ) = (reading T f φ 🡒 reading T f ψ) := by
   rw [reading, ProvabilityLogic.Theory.realize, reading, reading, logicTheory]
 
+/-- The reading of `□φ` says that the reading of `φ` is provable in `T`. -/
 @[simp] theorem reading_box : reading T f (.box φ) = box T (reading T f φ) := by
   rw [reading, ProvabilityLogic.Theory.realize, reading]
 
+/-- The reading of `◇φ` says that the negation of the reading of `φ` is not provable in `T`. -/
 @[simp] theorem reading_diamond :
     reading T f (.diamond φ) = (box T (reading T f φ 🡒 ⊥) 🡒 ⊥) := by
   rw [reading, ProvabilityLogic.Theory.realize, reading]
@@ -215,13 +224,13 @@ theorem interpret_toFFL :
 /-- Substituting formulas for atoms and then reading is the same as reading with other sentences
 for the atoms. -/
 theorem reading_subst {β : Type*} (s : α → Formula β) (g : β → ArithmeticSentence) :
-    reading T g (subst s φ) = reading T (fun a => reading T g (s a)) φ := by
+    reading T g (φ.subst s) = reading T (fun a => reading T g (s a)) φ := by
   induction φ with
-  | atom a => rw [subst, reading_atom]
-  | falsum => rw [subst, reading_falsum, reading_falsum]
-  | imp φ ψ ih₁ ih₂ => rw [subst, reading_imp, reading_imp, ih₁, ih₂]
-  | box φ ih => rw [subst, reading_box, reading_box, ih]
-  | diamond φ ih => rw [subst, reading_diamond, reading_diamond, ih]
+  | atom a => rw [Formula.subst, reading_atom]
+  | falsum => rw [Formula.subst, reading_falsum, reading_falsum]
+  | imp φ ψ ih₁ ih₂ => rw [Formula.subst, reading_imp, reading_imp, ih₁, ih₂]
+  | box φ ih => rw [Formula.subst, reading_box, reading_box, ih]
+  | diamond φ ih => rw [Formula.subst, reading_diamond, reading_diamond, ih]
 
 end Reading
 
@@ -307,6 +316,7 @@ than GL has theorems. -/
 /-- `n` boxes in front of a formula. -/
 def boxes (n : ℕ) (φ : Formula α) : Formula α := Formula.box^[n] φ
 
+/-- The translation takes `n` boxes to the `n` boxes of Foundation. -/
 theorem toFFL_boxes (n : ℕ) (φ : Formula α) :
     toFFL (boxes n φ) = FFL.ProvabilityLogic.Formula.boxItr n (toFFL φ) := by
   induction n with

@@ -53,10 +53,10 @@ Add this to `lakefile.toml`:
 [[require]]
 name = "ArithmeticBridge"
 git = "https://github.com/moenarch-research/arithmetic-bridge"
-rev = "v0.1.0"
+rev = "v0.2.0"
 ```
 
-Then `import ArithmeticBridge`, or a single module. Version 0.1.0 is built with Lean 4.37.1 and Mathlib v4.37.1. Names may still change before 1.0.
+Then `import ArithmeticBridge`, or a single module. Version 0.2.0 is built with Lean 4.37.1 and Mathlib v4.37.1. Names may still change before 1.0.
 
 The cache of Mathlib does not contain Foundation. The first build compiles about 190 of its modules, which took seven minutes with two threads.
 

@@ -76,6 +76,7 @@ section General
 
 variable {T : ArithmeticTheory} {τ : ArithmeticSemisentence 1}
 
+/-- Equivalence in `truthTheory T τ` is a biconditional that `T` proves. -/
 theorem equiv_truthTheory {σ π : ArithmeticSentence} :
     (truthTheory T τ).Equiv σ π ↔ T ⊢ σ 🡘 π :=
   ⟨fun h => E_intro h.1 h.2, fun h => ⟨K_left h, K_right h⟩⟩
