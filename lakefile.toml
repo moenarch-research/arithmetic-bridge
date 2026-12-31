@@ -1,5 +1,5 @@
 name = "ArithmeticBridge"
-version = "0.1.0"
+version = "0.2.0"
 description = "Theorems on provability, incompleteness and truth, applied to Peano arithmetic"
 keywords = ["logic", "arithmetic", "provability logic", "incompleteness", "undefinability of truth"]
 homepage = "https://moenarch-research.github.io/arithmetic-bridge/"
@@ -16,7 +16,7 @@ relaxedAutoImplicit = false
 [[require]]
 name = "ProvabilityLogic"
 git = "https://github.com/moenarch-research/provability-logic"
-rev = "v0.1.0"
+rev = "v0.2.0"
 
 [[require]]
 name = "ComputableInquiry"

@@ -10,6 +10,7 @@ import ArithmeticBridge
 namespace ArithmeticBridgeTest.Sanity
 
 open ModalLogic ProvabilityLogic ComputableInquiry
+open ModalLogic.Formula (biimp disj)
 open ArithmeticBridge FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open Nat.Partrec (Code)
 
@@ -80,7 +81,7 @@ example : toFFL (Formula.conj φ ψ) = toFFL φ ⋏ toFFL ψ := rfl
 example : toFFL (disj φ ψ) = toFFL φ ⋎ toFFL ψ := rfl
 example : toFFL (biimp φ ψ) = toFFL φ 🡘 toFFL ψ := rfl
 example : toFFL (.diamond φ) = ◇toFFL φ := rfl
-example : toFFL (ProvabilityLogic.verum : Formula ℕ) = ⊤ := rfl
+example : toFFL (ModalLogic.Formula.verum : Formula ℕ) = ⊤ := rfl
 
 end Translation
 
@@ -99,6 +100,36 @@ example : ¬ ProvesS (.falsum : Formula Unit) := by decide
 example : reflections (.box (.imp (.box (.atom ())) .falsum) : Formula Unit) =
     [.imp (.box (.imp (.box (.atom ())) .falsum)) (.imp (.box (.atom ())) .falsum),
       .imp (.box (.atom ())) (.atom ())] := rfl
+
+/-! ### The other decision procedures -/
+
+section Decidability
+
+open scoped FFL.ProvabilityLogic
+
+/-- Foundation's GL proves Löb's scheme and not reflection, by the procedure of `ProvabilityLogic`. -/
+example : 𝐆𝐋 ⊢ (.imp (.box (.imp (.box (.atom ())) (.atom ()))) (.box (.atom ())) :
+    FFL.ProvabilityLogic.Formula Unit) :=
+  @of_decide_eq_true _ (decidableProvableGL _) (by decide)
+
+example : ¬ 𝐆𝐋 ⊢ (.imp (.box (.atom ())) (.atom ()) : FFL.ProvabilityLogic.Formula Unit) :=
+  @of_decide_eq_false _ (decidableProvableGL _) (by decide)
+
+/-- Peano arithmetic with its own inconsistency has height 1. -/
+theorem height_peano_incon : (𝗣𝗔 ∪ 𝗣𝗔.Incon).height = (1 : ℕ) := by
+  simpa using height_union_incon_eq_one
+
+/-- So it proves all instances of `□p` and not all of `p`. For a theory of height 0, which is
+inconsistent, the procedure would say yes to both. -/
+example : ∀ f : Unit → ArithmeticSentence,
+    𝗣𝗔 ∪ 𝗣𝗔.Incon ⊢ reading (𝗣𝗔 ∪ 𝗣𝗔.Incon) f (.box (.atom ())) :=
+  @of_decide_eq_true _ (decidableForallReadingOfHeight height_peano_incon _) (by decide)
+
+example : ¬ ∀ f : Unit → ArithmeticSentence,
+    𝗣𝗔 ∪ 𝗣𝗔.Incon ⊢ reading (𝗣𝗔 ∪ 𝗣𝗔.Incon) f (.atom ()) :=
+  @of_decide_eq_false _ (decidableForallReadingOfHeight height_peano_incon _) (by decide)
+
+end Decidability
 
 /-! ### Sentences about programs -/
 

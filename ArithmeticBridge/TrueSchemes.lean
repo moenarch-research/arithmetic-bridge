@@ -50,6 +50,7 @@ universe u
 namespace ArithmeticBridge
 
 open ModalLogic ProvabilityLogic
+open ModalLogic.Formula (impList)
 open FFL FFL.Entailment FFL.FirstOrder FFL.FirstOrder.Arithmetic
 open scoped FFL.FirstOrder.Bounding
 
@@ -78,6 +79,7 @@ def reflections : Formula α → List (Formula α)
 /-- The formula with the reflection formulas of its boxes as premises. -/
 def withReflection (φ : Formula α) : Formula α := impList (reflections φ) φ
 
+/-- Each member of `reflections φ` is a reflection formula `□χ → χ`. -/
 theorem exists_of_mem_reflections {φ ψ : Formula α} (h : ψ ∈ reflections φ) :
     ∃ χ, ψ = .imp (.box χ) χ := by
   induction φ with
