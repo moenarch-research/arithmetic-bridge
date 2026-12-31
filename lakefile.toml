@@ -1,0 +1,47 @@
+name = "ArithmeticBridge"
+version = "0.1.0"
+description = "Theorems on provability, incompleteness and truth, applied to Peano arithmetic"
+keywords = ["logic", "arithmetic", "provability logic", "incompleteness", "undefinability of truth"]
+homepage = "https://moenarch-research.github.io/arithmetic-bridge/"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["ArithmeticBridge"]
+testDriver = "ArithmeticBridgeTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "ProvabilityLogic"
+git = "https://github.com/moenarch-research/provability-logic"
+rev = "v0.1.0"
+
+[[require]]
+name = "ComputableInquiry"
+git = "https://github.com/moenarch-research/computable-inquiry"
+rev = "v0.1.0"
+
+[[require]]
+name = "TheoriesOfTruth"
+git = "https://github.com/moenarch-research/theories-of-truth"
+rev = "v0.1.0"
+
+# A commit of the project Formalized Formal Logic, for Lean and Mathlib v4.37.1.
+[[require]]
+name = "Foundation"
+git = "https://github.com/FormalizedFormalLogic/Foundation"
+rev = "9a1b8963da1e9669ce60034a7fa761ea9593bc2c"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "ArithmeticBridge"
+
+[[lean_lib]]
+name = "ArithmeticBridgeTest"
+globs = ["ArithmeticBridgeTest.+"]

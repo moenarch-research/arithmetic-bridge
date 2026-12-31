@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" width="440" height="300" font-family="sans-serif" role="img" aria-label="Three nested areas. Innermost: patterns that Peano arithmetic always proves, with the and pattern. Around it: patterns that are always true, with the nested pattern. Outside: the or pattern, which is sometimes false">
+<rect x="6" y="6" width="428" height="288" rx="14" fill="var(--panel)" stroke="var(--line)"/>
+<rect x="24" y="72" width="392" height="208" rx="14" fill="var(--accent)" fill-opacity="0.12" stroke="var(--ink)"/>
+<rect x="42" y="160" width="356" height="104" rx="14" fill="var(--accent)" fill-opacity="0.28" stroke="var(--ink)"/>
+<text x="220" y="30" style="text-anchor:middle;fill:var(--soft);font-size:13px">sometimes false</text>
+<text x="220" y="55" style="text-anchor:middle;fill:var(--ink);font-size:16px">□(a ∨ b) → □a ∨ □b</text>
+<text x="220" y="98" style="text-anchor:middle;fill:var(--soft);font-size:13px">always true, but not always proved</text>
+<text x="220" y="130" style="text-anchor:middle;fill:var(--ink);font-size:16px">□(□a ∨ □b) → □a ∨ □b</text>
+<text x="220" y="188" style="text-anchor:middle;fill:var(--soft);font-size:13px">always proved</text>
+<text x="220" y="224" style="text-anchor:middle;fill:var(--ink);font-size:16px">□(a ∧ b) → □a ∧ □b</text>
+</svg>
